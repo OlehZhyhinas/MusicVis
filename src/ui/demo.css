@@ -329,6 +329,11 @@
   flex: none;
 }
 #app.demo .dm-tlabel {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -1464,4 +1469,10 @@
   #app.demo .v-music .dm-wsrc {
     flex-direction: column;
   }
+}
+
+#app.demo .dm-keepersb:hover,
+#app.demo .dm-keepersb:focus-visible {
+  color: var(--tx1);
+  text-decoration: underline;
 }

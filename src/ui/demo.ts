@@ -79,7 +79,7 @@ export interface DemoHost {
 }
 
 type Mode = 'cross' | 'mutate';
-type View = 'breed' | 'children' | 'family' | 'music';
+type View = 'breed' | 'children' | 'family' | 'music' | 'keepers';
 type Filter = 'all' | 'kept' | 'seed' | 'family';
 
 /** One breed run shown in the children view. */
@@ -197,6 +197,7 @@ export class Demo {
     if (this.view === 'breed') this.renderBreed();
     else if (this.view === 'children') this.renderChildren();
     else if (this.view === 'family') this.renderFamily();
+    else if (this.view === 'keepers') this.renderKeepers();
     else if (this.view === 'music') this.renderMusic();
   }
 
@@ -290,7 +291,7 @@ export class Demo {
       </div>
       <div class="dm-div"></div>
       <div class="dm-tray">
-        <span class="dm-tlabel">Keepers</span>
+        <button class="dm-tlabel dm-keepersb" aria-label="Show your keepers">Keepers</button>
         <div class="dm-tthumbs"></div>
         <button class="btn ghost sm dm-famb">Family</button>
       </div>
@@ -370,14 +371,19 @@ export class Demo {
       this.familySel = [];
       this.openView('family');
     };
+    const openKeepers = (ev: Event) => {
+      this.lastFocus = ev.currentTarget as HTMLElement;
+      this.openView('keepers');
+    };
     this.bar.querySelector('.dm-famb')!.addEventListener('click', openFamily);
+    this.bar.querySelector('.dm-keepersb')!.addEventListener('click', openKeepers);
     this.app.querySelectorAll('.dm-musicb').forEach((b) =>
       b.addEventListener('click', (ev) => {
         this.lastFocus = ev.currentTarget as HTMLElement;
         this.openView('music');
       }),
     );
-    this.prow.querySelector('.dm-kpill')!.addEventListener('click', openFamily);
+    this.prow.querySelector('.dm-kpill')!.addEventListener('click', (ev) => (this.keepers().length ? openKeepers(ev) : openFamily(ev)));
     this.bar.querySelector('.dm-tthumbs')!.addEventListener('click', (ev) => {
       const b = (ev.target as Element).closest<HTMLElement>('[data-id]');
       if (b?.dataset.id) this.host.play(b.dataset.id);
@@ -555,6 +561,7 @@ export class Demo {
     if (view === 'breed') this.buildBreed();
     else if (view === 'children') this.buildChildren();
     else if (view === 'music') this.buildMusic();
+    else if (view === 'keepers') this.buildKeepers();
     else this.buildFamily();
     this.sheet.hidden = false;
     this.scrim.hidden = false;
@@ -979,6 +986,53 @@ export class Demo {
       <div class="dm-sb dm-fscroll">
         <div class="dm-tree"></div>
       </div>`;
+  }
+
+  // ----------------------------------------------------------- keepers view
+
+  private keepersKey = '';
+
+  private buildKeepers(): void {
+    this.sheet.setAttribute('aria-labelledby', 'dm-s-title');
+    this.keepersKey = '';
+    this.sheet.innerHTML = `
+      ${this.header('Keepers', '')}
+      <div class="dm-sb">
+        <div class="dm-kgrid" role="list" aria-label="Keepers"></div>
+      </div>`;
+  }
+
+  private renderKeepers(): void {
+    const kept = this.keepers();
+    const cur = this.host.current()?.id;
+    this.sheet.querySelector('.dm-sub')!.textContent = kept.length ? `${kept.length} kept visual${kept.length === 1 ? '' : 's'} · tap one to watch it` : '';
+    const key = cur + '|' + kept.map((v) => v.id).join(',');
+    if (key === this.keepersKey) return;
+    this.keepersKey = key;
+    const grid = this.sheet.querySelector<HTMLElement>('.dm-kgrid')!;
+    grid.innerHTML = '';
+    if (!kept.length) {
+      grid.innerHTML = `<p class="dm-none">${icon('heart', 28)}<span>Tap Keep on a visual you like and it shows up here.</span></p>`;
+      return;
+    }
+    for (const v of kept) {
+      const playing = v.id === cur;
+      const cell = document.createElement('div');
+      cell.className = 'dm-kcell' + (playing ? ' playing' : '');
+      cell.setAttribute('role', 'listitem');
+      cell.innerHTML = `
+        <button class="dm-card" data-act="play" data-id="${esc(v.id)}" aria-label="Watch ${esc(v.name)}" aria-pressed="${playing}">
+          <span class="dm-cthumb">${playing ? `<span class="dm-playing">${icon('play', 10)}Playing</span>` : ''}</span>
+          <b class="ell">${esc(v.name)}</b><span class="dm-meta ell">Gen ${v.gen} · <span class="mono">${esc(v.id)}</span></span>
+        </button>
+        <div class="dm-krow">
+          <span></span>
+          <button class="btn sm dm-kbtn on" data-act="keep" data-id="${esc(v.id)}" aria-label="Unkeep ${esc(v.name)}" aria-pressed="true">
+            ${icon('check', 14)}<span>Kept</span></button>
+        </div>`;
+      cell.querySelector('.dm-cthumb')!.prepend(this.img(v.id, false));
+      grid.append(cell);
+    }
   }
 
   // ------------------------------------------------------------- music view
