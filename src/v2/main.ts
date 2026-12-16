@@ -166,6 +166,14 @@ async function main(): Promise<void> {
     if (m) play(m.id, secs, skipped);
   }
 
+  // A shared preset should survive the first Play, including live input.
+  // Subsequent songs and the normal playback timer still rotate the visuals.
+  let keepOpeningPreset = false;
+  function chooseForSong(): void {
+    if (!keepOpeningPreset) choose('new', 1.5);
+    keepOpeningPreset = false;
+  }
+
   function showLabel(): void {
     const m = current();
     if (!m) return;
@@ -542,7 +550,7 @@ async function main(): Promise<void> {
       onNewSong: (cx) => {
         songCx = cx;
         eng.setSongComplexity(songCx);
-        choose('new', 1.5);
+        chooseForSong();
       },
     },
     transport,
@@ -717,7 +725,7 @@ async function main(): Promise<void> {
       songCx = result.songComplexity ?? 0.5;
       eng.setSongComplexity(songCx);
       eng.setSongWorld(result);
-      choose('new', 1.5);
+      chooseForSong();
       applyVolume();
       transport.setSections(result.sections, result.duration);
       transport.setTrackLoading(null);
@@ -902,7 +910,8 @@ async function main(): Promise<void> {
   // -------------------------------------------------------------- start
 
   const urlPreset = new URLSearchParams(location.search).get('preset');
-  if (!(urlPreset && evo.pop.get(urlPreset.toUpperCase()) && play(urlPreset.toUpperCase(), 0))) {
+  keepOpeningPreset = !!urlPreset && play(urlPreset.toUpperCase(), 0);
+  if (!keepOpeningPreset) {
     const first = evo.choose('new', 0.5, null);
     if (first) play(first.id, 0);
   }

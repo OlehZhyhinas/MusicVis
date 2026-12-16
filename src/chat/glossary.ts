@@ -6,11 +6,10 @@
  * stages, carrier params, colour and tone params, feel, reaction signals), kept short. */
 export const INTRO = `
 BODIES (1-3): each has shape, place, motion, deform, material, emit, feel, color(mapping), optional fuse.
-Field shapes(plasma,aurora,terrain,edge,beams,scene,cells)+flame always draw 1 copy regardless of place count.
-Only 1 flame + 1 solid + 1 scene shape per preset(each unique, at most 1 of that kind).
+Fields (including planet,medusa,arcade) and flame draw 1 copy regardless of place count.
+At most one each of flame, solid and scene per preset.
 
-CHAIN (up to 6 whole-scene ops + each body's own up to 3 draw-space deform ops, from the same op
-kinds): warp-stage feeds back frame-to-frame(trails/streaming); view-stage just reshapes the
+CHAIN (up to 6 scene ops + 3 draw-space ops/body from the same kinds): warp-stage feeds back frame-to-frame(trails/streaming); view-stage just reshapes the
 picture(no accumulation). Motion ops(zoom,rotate,translate,swirl,twist,ripple,noise,push,quad) are
 warp-only; folds(mirror,tile,polar,kaleido,stretch,tunnel,mosaic)+v_ flame variations can run in either stage.
 
@@ -78,6 +77,9 @@ export const ENTRIES: Record<string, string> = {
   'shape.star': 'inner=inner radius, spikier when low.',
   'shape.segment': 'line stroke.',
   'shape.solid': 'solid(3D,1/preset): solid 0 tetra,1 cube,2 octa,3 icosa,4 polygon(sides),5 by section; tilt=3D tilt; inner=inner faces visible.',
+  'shape.planet': 'Ringed gas giant with a star field. Tilt opens the rings, reach extends their radius, opacity sets their shadows, light controls the crescent and storm disturbs the cloud bands. Spectrum lights concentric dust lanes, orbit adds glints and flare responds to beats.',
+  'shape.medusa': 'Swimming luminous jellyfish. Dome and ribs shape the bell, pulse contracts it on beats, strands and length grow tentacles, curl and drift control their wake. Lace adds frills, spark lights the threads, mist adds plankton and depth lights the core.',
+  'shape.arcade': 'Flight through neon gates. Form selects round (0), pointed (1) or square (2). Speed reverses below zero. Bend curves the path, spectrum lights the column meters and chase follows the beat. Wet and rough set the floor reflections.',
   'shape.ferrofluid': 'reflective 3D liquid surface with merging lobes and magnetic spires. form 0 pooled ink,1 floating droplets,2 twin lobes and a liquid bridge. blobs=count; spread=pole separation; tension=merging distance; spikes/frequency=spire height/density; magnet=drum/bass/note force; viscosity=motion lag; drift=pole wandering; turn/tilt=camera; sheen=reflections; iridescence=spectral colour.',
   'shape.origami': 'connected rigid folding panels: form 0 isometric Miura sheet,1 triangular concertina,2 hinged fan. Drum attacks fold the surface; sustained legato opens it smoothly. folds=crease count; rows=Miura rows; fold=resting closure; response=music articulation; stiffness=hinge return rate; curl=bias of strip/fan hinges; turn/tilt=camera; prism=colour separation; clarity=surface brightness.',
   'shape.fracture': 'solid glass shards with independent 3D positions, velocities and rotations. Drum hits give varied impulses; legato gathers the cloud. freedom=release from original slab (0 reassembles,1 free); drift=individual currents; pieces=cut resolution; form 0 rectangular cuts,1 oval cuts,2 diamond cuts; open=spread; impact=drum impulse; recovery=gather/return strength; thickness=solid depth; tumble=angular motion; turn/tilt=camera; prism=spectral edges; clarity=internal highlights.',
@@ -135,6 +137,7 @@ export const ENTRIES: Record<string, string> = {
   'deform.arms': 'tapered curling arms reaching per instrument+loudness; curl=amount; turn=bars/direction change.',
   'deform.wobble': 'wobbling outline lobes; rate=turns/bar, swells w/bass.',
   'deform.noise': 'organic outline jitter.',
+  'deform.ripple': 'Concentric waves twist bodies and curves around a movable center (x,y). Amp sets rotation, span sets wavelength, decay damps the outer waves and rate sets cycles per bar. Negative rates travel inward.',
   'deform.undulate': 'travelling sine bend shared by bodies and curves. amp=sideways travel; span=wavelength in scene units; rate=cycles/bar (negative reverses); angle=wave axis in turns; pin=keep the local centre fixed at 1, drift with the wave at 0. React amp to vocal/held, span to register for musical phrasing.',
   'deform.twist': 'rotation grows w/distance from centre, breathes w/loudness.',
 

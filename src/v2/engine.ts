@@ -55,6 +55,10 @@ import { packUndulate } from './genes/undulate';
 import { weaveOffset } from './genes/weave';
 import { recoilImpulse, stepRecoil } from './genes/recoil';
 import { packLily } from './genes/lily';
+import { planet } from './genes/planet';
+import { medusa } from './genes/medusa';
+import { arcade } from './genes/arcade';
+import { packRipple } from './genes/ripple';
 import { packPlume } from './genes/plume';
 import { packShell } from './genes/shell';
 import { packLinkage } from './genes/linkage';
@@ -1698,9 +1702,13 @@ export class Stage {
     };
     const clk = this.clk;
     switch (b.place.kind) {
-      case 'point':
-        add(PP('x'), PP('y'));
+      case 'point': {
+        // Keep paired subjects in view on portrait screens while leaving the
+        // vertical swimming space and other shapes' placement units unchanged.
+        const fit = b.shape.kind === 'planet' || b.shape.kind === 'medusa';
+        add(PP('x') * (fit ? Math.min(1, F.aspect) : 1), PP('y'));
         break;
+      }
       case 'orbit': {
         const n = p.count;
         const follow = PP('follow');
@@ -2175,7 +2183,7 @@ export class Stage {
         }
         return 0.2;
       }
-      case 'plasma': case 'terrain': case 'edge': case 'beams': case 'scene': case 'cells': case 'cymatics': case 'landscape': case 'tonnetz': case 'notes':
+      case 'plasma': case 'terrain': case 'edge': case 'beams': case 'scene': case 'cells': case 'cymatics': case 'landscape': case 'tonnetz': case 'notes': case 'planet': case 'medusa': case 'arcade':
         this.packField(s, b, bi, sdt, copies);
         return 0.2;
       case 'flame':
@@ -2268,6 +2276,11 @@ export class Stage {
         E[o + 8] = P('terrain'); E[o + 9] = P('flash');
         break;
       }
+      case 'planet': case 'medusa': case 'arcade': {
+        const field = sh.kind === 'planet' ? planet : sh.kind === 'medusa' ? medusa : arcade;
+        field.pack(E, o, P, m, key, sdt, F.speed, F.beatPulse);
+        break;
+      }
       case 'cells': {
         const cf = { speed: F.speed, beats: F.beats, beatPulse: F.beatPulse, bass: F.stem[1], loud: F.loud };
         packCells(E, o, P, sh.p, cf, m, key, (k, raw) => this.resp(k, raw), sdt);
@@ -2347,6 +2360,9 @@ export class Stage {
         E[o + 2] = ph;
         break;
       }
+      case 'ripple':
+        packRipple(E, o, P, this.clk.bars);
+        break;
       case 'undulate':
         packUndulate(E, o, P, this.clk.bars);
         break;
@@ -2534,7 +2550,7 @@ export class Stage {
     } else for (const c of copies) list.push([c.x, c.y, c.a, c.s * (copies.length > 1 ? 0.35 + 0.65 * Math.min(1, c.level + 0.3) : 1), 1, 1]);
     const d = b.deform;
     const o = bi * BODY_VEC4 * 4;
-    const dk = { none: 0, arms: 1, wobble: 2, noise: 3, twist: 4, undulate: 5 }[d.kind];
+    const dk = { none: 0, arms: 1, wobble: 2, noise: 3, twist: 4, undulate: 5, ripple: 6 }[d.kind];
     s.curves.push({
       body: bi,
       top: b.emit.kind === 'none',

@@ -43,7 +43,7 @@ function pickWord(pool: readonly string[], seed: number, parentNames: readonly s
 /** What a body reads as (the noun family): derived from its shape, placement, material and emission. */
 export type NounKind =
   | 'wave' | 'spectrum' | 'particles' | 'stars' | 'ink' | 'wire' | 'plasma' | 'aurora' | 'blobs' | 'flame' | 'edge'
-  | 'tiles' | 'horizon' | 'orb' | 'snake' | 'polygon' | 'star' | 'segment' | 'scope' | 'network' | 'flock' | 'beams' | 'depth' | 'cells' | 'cymatics' | 'habitat' | 'journey' | 'lattice' | 'melody' | 'figure' | 'branch' | 'fabric' | 'linkage' | 'shell' | 'plume' | 'lily' | 'ribbon' | 'lightning' | 'fracture' | 'origami' | 'ferrofluid';
+  | 'tiles' | 'horizon' | 'orb' | 'snake' | 'polygon' | 'star' | 'segment' | 'scope' | 'network' | 'flock' | 'beams' | 'depth' | 'cells' | 'cymatics' | 'habitat' | 'journey' | 'lattice' | 'melody' | 'figure' | 'branch' | 'fabric' | 'linkage' | 'shell' | 'plume' | 'lily' | 'ribbon' | 'lightning' | 'fracture' | 'origami' | 'ferrofluid' | 'planet' | 'medusa' | 'arcade';
 
 export const NOUN_POOLS: Record<NounKind, string[]> = {
   wave: ['Line', 'Trace', 'Thread', 'Strand', 'Current', 'Signal', 'Wavelet', 'Course', 'Sinew', 'Skein', 'Waveform', 'Tremor'],
@@ -66,6 +66,9 @@ export const NOUN_POOLS: Record<NounKind, string[]> = {
   flock: ['Murmuration', 'Flock', 'Starlings', 'Shoal', 'Swallows', 'Rookery', 'Covey', 'Wheel', 'Gyre', 'Volery', 'Squadron', 'Exaltation'],
   habitat: ['Ecosystem', 'Tidepool', 'Menagerie', 'Habitat', 'Reef', 'Biome', 'Savanna', 'Terrarium', 'Aviary', 'Wetland', 'Lagoon', 'Wilderness'],
   network: ['Mycelium', 'Plexus', 'Rhizome', 'Veins', 'Capillaries', 'Delta', 'Tracery', 'Filigree', 'Roots', 'Mould', 'Hyphae', 'Reticulum'],
+  planet: ['Saturn', 'Orbit', 'Equinox', 'Gas Giant', 'Solstice', 'Eclipse', 'Exoplanet', 'Halo'],
+  medusa: ['Moon Jelly', 'Sea Nettle', 'Medusa', 'Bell', 'Tendrils', 'Drifter', 'Sea Wasp', 'Plankton'],
+  arcade: ['Arcade', 'Vault', 'Causeway', 'Portico', 'Colonnade', 'Gallery', 'Atrium', 'Viaduct'],
   ferrofluid: ['Ink', 'Mercury', 'Magnet', 'Droplets', 'Polarity', 'Fluid'],
   origami: ['Origami', 'Fold', 'Concertina', 'Paper', 'Pleats', 'Fan'],
   fracture: ['Fracture', 'Splinters', 'Shards', 'Prism', 'Fault', 'Fragments'],
@@ -119,6 +122,7 @@ function shapeNoun(s: ShapeGene, b: BodyGene | null): NounKind {
     case 'linkage': return 'linkage';
     case 'shell': return 'shell';
     case 'plume': return 'plume';
+    case 'planet': case 'medusa': case 'arcade': return s.kind;
     case 'ferrofluid': return 'ferrofluid';
     case 'origami': return 'origami';
     case 'fracture': return 'fracture';
@@ -324,7 +328,7 @@ function traits(g: Genome): Trait[] {
     const dp = b.deform.p;
     switch (b.deform.kind) {
       case 'arms': add('reaching', REACHING, k * clamp01(0.5 + dp.reach * 0.6)); break;
-      case 'undulate': add('rippling', RIPPLING, k * clamp01(0.3 + dp.amp * 4)); break;
+      case 'ripple': case 'undulate': add('rippling', RIPPLING, k * clamp01(0.3 + dp.amp * 4)); break;
       case 'wobble': add('rippling', RIPPLING, k * clamp01(0.4 + dp.amp * 2)); break;
       case 'noise': add('wandering', WANDERING, k * clamp01(0.4 + dp.amp * 10)); break;
       case 'twist': add('spiral', SPIRAL, k * clamp01(0.4 + Math.abs(dp.amt) * 0.12)); break;

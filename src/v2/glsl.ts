@@ -17,6 +17,10 @@ import { SCULPTURE_FIELD } from './genes/meshGeometry';
 import { LIGHTNING_FIELD } from './genes/lightning';
 import { RIBBON_FIELD } from './genes/ribbon';
 import { LILY_GLSL } from './genes/lily';
+import { PLANET_GLSL } from './genes/planet';
+import { MEDUSA_GLSL } from './genes/medusa';
+import { ARCADE_GLSL } from './genes/arcade';
+import { RIPPLE_GLSL } from './genes/ripple';
 import { PLUME_GLSL } from './genes/plume';
 import { SHELL_GLSL } from './genes/shell';
 import { LINKAGE_GLSL } from './genes/linkage';
@@ -78,6 +82,7 @@ vec2 curlNoise(vec2 p, float t) {
 }
 mat2 rot2(float a) { float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
 ${UNDULATE_GLSL}
+${RIPPLE_GLSL}
 float luma(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 vec3 hsv2rgb(vec3 c) {
   vec3 p = abs(fract(c.xxx + vec3(0.0, 2.0 / 3.0, 1.0 / 3.0)) * 6.0 - 3.0);
@@ -481,6 +486,9 @@ vec3 FLD(vec2 p) {
   c += mix(pal(A.y), vec3(1.0), 0.3) * glow(y - h, 0.003) * (0.4 + 0.8 * uLoud);
   return c * A.x * uAccum;
 }`,
+  planet: PLANET_GLSL,
+  medusa: MEDUSA_GLSL,
+  arcade: ARCADE_GLSL,
   beams: BEAMS_GLSL,
   cells: CELLS_GLSL,
   cymatics: CYMATICS_GLSL,
@@ -581,6 +589,9 @@ vec2 DFM(vec2 q, out float k) {
   vec4 D = BD(7);
   k = 0.8;
   return q + curlNoise(q * D.y + 4.0, D.z) * D.x;
+}`,
+  ripple: `vec2 DFM(vec2 q, out float k) {
+  return rippleMap(q, BD(7), BD(8).xy, -1.0, k);
 }`,
   undulate: `vec2 DFM(vec2 q, out float k) {
   vec4 D = BD(7);
@@ -1291,6 +1302,7 @@ vec2 deformFwd(vec2 q) {
   if (uDk == 2) return q * (1.0 + uDp.y * sin(uDp.x * atan(q.y, q.x) + uDp.z));
   if (uDk == 3) return q + curlNoise(q * uDp.y + 4.0, uDp.z) * uDp.x;
   if (uDk == 4) return rot2(-uDp.x * length(q)) * q;
+  if (uDk == 6) { float k; return rippleMap(q, uDp, uArmA0.xy, 1.0, k); }
   if (uDk == 5) return undulateMap(q, uDp, uArmA0.x, 1.0);
   return q;
 }

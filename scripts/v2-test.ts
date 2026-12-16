@@ -1,3 +1,4 @@
+import { fieldStudiesTests } from './field-studies-tests';
 import { sculptureTests } from './sculpture-tests';
 // Tests for the V2 genome operators (repair, validate, crossover, mutate,
 // classify, population lineage/fitness/serialization, glsl builders,
@@ -1598,6 +1599,7 @@ compoundChecks(check);
 bodyFamilyTests(check);
 ribbonTests(check);
 sculptureTests(check);
+fieldStudiesTests(check);
 lightningTests(check);
 recoilTests(check);
 weaveTests(check);

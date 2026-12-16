@@ -5,7 +5,7 @@ import type { ExploreMode } from './novelty';
 
 export const FAMILY_EXPLORATION: Record<ExploreMode, number> = { off: 0, gentle: 0.25, explore: 0.6, wild: 0.85 };
 
-const FAMILY_VARIANT: Partial<Record<ShapeKind, string>> = { curve: 'form', superscope: 'family', scene: 'scene', edge: 'mode', cells: 'mode' };
+const FAMILY_VARIANT: Partial<Record<ShapeKind, string>> = { curve: 'form', superscope: 'family', scene: 'scene', edge: 'mode', cells: 'mode', arcade: 'form' };
 
 function shapeFamily(s: ShapeGene): string {
   // Discrete families inside multi-purpose shape genes are visually distinct too.

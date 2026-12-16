@@ -10,6 +10,19 @@ Everything runs locally in the browser. Your songs never leave the machine.
 
 Live at https://olehzhyhinas.github.io/MusicVis/
 
+## Twelve new visuals
+
+Open a preset below and start a song. In Full mode, press **K** to edit the
+playing visual. The first three families are under **Shape**. **Deform → Ripple**
+also works with existing shapes and curves.
+
+| Gene | Starter presets | What to watch |
+| --- | --- | --- |
+| Ringed planets | [Cassini Waltz](https://olehzhyhinas.github.io/MusicVis/?preset=G0-X105) · [Umbra Rising](https://olehzhyhinas.github.io/MusicVis/?preset=G0-X106) · [Binary Tide](https://olehzhyhinas.github.io/MusicVis/?preset=G0-X107) | Low frequencies light the inner rings. Held notes change the viewing angle in Cassini Waltz. |
+| Jellyfish | [Moon Jelly](https://olehzhyhinas.github.io/MusicVis/?preset=G0-X108) · [Solar Nettle](https://olehzhyhinas.github.io/MusicVis/?preset=G0-X109) · [Plankton Ballet](https://olehzhyhinas.github.io/MusicVis/?preset=G0-X110) | Each beat contracts the bell. Watch the delayed waves travel down the tentacles. |
+| Neon arcades | [Midnight Express](https://olehzhyhinas.github.io/MusicVis/?preset=G0-X111) · [Amber Cloister](https://olehzhyhinas.github.io/MusicVis/?preset=G0-X112) · [Reverse Polarity](https://olehzhyhinas.github.io/MusicVis/?preset=G0-X113) | Each gate meters a different frequency band. Bass accelerates the flight in Midnight Express. |
+| Ripple deformation | [Standing Silk](https://olehzhyhinas.github.io/MusicVis/?preset=G0-X114) · [Echo Spindle](https://olehzhyhinas.github.io/MusicVis/?preset=G0-X115) · [Tidal Atlas](https://olehzhyhinas.github.io/MusicVis/?preset=G0-X116) | A traveling twist reshapes fabric, a 3D curve and a cellular field. Try a negative rate to send ripples inward. |
+
 ## Features
 
 - Beat and tempo lock: the visuals stay phase-locked to the song's beat and

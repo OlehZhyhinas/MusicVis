@@ -45,7 +45,7 @@ import { part, type CompoundPart } from './genes/compound';
 // Compound parts for seed bodies: part('capsule', 'union', { y: 0.5, sx: 0.1, sy: 1, m: 0.6 }).
 export { part };
 
-export const SEED_VERSION = 179;
+export const SEED_VERSION = 180;
 
 export interface Seed {
   origin: string; // source preset id, e.g. 'E07'
@@ -4713,7 +4713,191 @@ const FERROFLUID_STUDIES: Def[] = [
   reactions:[rx('legato','sh',0,'tension',0.1,{atk:0.25,rel:0.6}),rx('noteon','sh',0,'spread',0.15,{atk:0.08,rel:0.5})],accent:{hook:0,kick:0,hue:0,drop:0,section:0}},
 ];
 
-const ALL_DEFS: Def[] = [...DEFS, ...MILKDROP, ...CHOREO, ...PHYSICS, ...AVS, ...RAYMARCH, ...AGENTS, ...ECOSYSTEM, ...DRIFT, ...LANDSCAPE, ...HARMONY, ...GROOVE, ...DEJAVU, ...EVOLVED, ...TIMBRE, ...LYRICS, ...NOTES, ...ART, ...ART2, ...ART3, ...ART4, ...TORONTO_X36, ...ART5, ...LILIES, ...TORONTO_X37, ...TORONTO_X38, ...FLOWERS, ...STUDIES, ...BODY_STUDIES, ...MUSIC_STUDIES, ...SURFACE_STUDIES, ...SHELL_STUDIES, ...RECOIL_STUDIES, ...UNDULATE_STUDIES, ...PLUME_STUDIES, ...WEAVE_STUDIES, ...RAINBOW_LILIES, ...NEON_LILIES, ...RIBBON_STUDIES, ...LIGHTNING_STUDIES, ...DARK_RIBBONS, ...DISPLAY_RIBBONS, ...LIGHTNING_EMISSIONS, ...FRACTURE_STUDIES, ...ORIGAMI_STUDIES, ...FERROFLUID_STUDIES];
+// Direct light keeps the fine ring, tentacle and architectural detail legible.
+// These are ordinary genomes. The shapes have no knowledge of preset ids.
+const STUDY_LIGHT = {
+  carrier: 'none' as const, scheme: 'free' as const,
+  color: { exposure: 1, sat: 0.94, bloom: 0.55, adapt: 0.12, vignette: 0.26, contrast: 0.015, ca: 0 },
+  accent: { hook: 0.1, kick: 0, hue: 0, drop: 0.08, section: 0.08 },
+};
+const PLANETS: Def[] = [
+  {
+    ...STUDY_LIGHT, origin: 'X105', name: 'Cassini Waltz', energy: [0.05, 0.85],
+    hue: 0.04, pal: { key: 0, s1: 0.08, s2: 0.49 },
+    bodies: [body({
+      shape: ['planet', { size: 0.27, tilt: 0.26, speed: 1.05, bands: 10, spectrum: 1 }],
+      place: ['point', { angle: 0.055 }], material: ['fill'], emit: ['none'],
+    })],
+    reactions: [
+      rx('held', 'sh', 0, 'tilt', 0.38, { atk: 0.45, rel: 1 }),
+      rx('drums', 'sh', 0, 'orbit', 0.8, { atk: 0.06, rel: 0.35 }),
+      rx('bass', 'sh', 0, 'storm', 0.8, { atk: 0.25, rel: 0.6 }),
+    ],
+  },
+  {
+    ...STUDY_LIGHT, origin: 'X106', name: 'Umbra Rising', energy: [0.2, 1],
+    hue: 0.68, pal: { key: 0, s1: 0.26, s2: 0.82 },
+    bodies: [body({
+      shape: ['planet', { size: 0.42, tilt: 0.12, reach: 3, bands: 6, light: -0.68, air: 1, speed: -0.5, stars: 0.25 }],
+      place: ['point', { angle: -0.09, y: -0.09 }], material: ['fill', { gain: 1.15 }], emit: ['none'],
+    })],
+    reactions: [
+      rx('vocals', 'sh', 0, 'light', 0.72, { atk: 0.45, rel: 1.1 }),
+      rx('build', 'sh', 0, 'tilt', 0.7, { atk: 0.5, rel: 1.2 }),
+      rx('noteon', 'sh', 0, 'flare', 1, { atk: 0.04, rel: 0.55 }),
+    ],
+  },
+  {
+    ...STUDY_LIGHT, origin: 'X107', name: 'Binary Tide', energy: [0.05, 0.9],
+    hue: 0.5, pal: { key: 0, s1: 0.17, s2: 0.48 },
+    bodies: [body({
+      shape: ['planet', { size: 0.19, reach: 2.05, speed: 0.6, tilt: 0.56, light: 0.65 }],
+      place: ['point', { x: -0.25, y: 0.115, angle: -0.06 }], material: ['fill'], emit: ['none'],
+    }), body({
+      shape: ['planet', { size: 0.105, reach: 2.4, tilt: 0.35, speed: -1.1, bands: 4, stars: 0, storm: 0.9 }],
+      place: ['point', { x: 0.295, y: -0.22, angle: 0.1 }], color: ['fixed', { hue: 0.66 }],
+      material: ['fill'], emit: ['none'],
+    })],
+    reactions: [
+      rx('bass', 'sh', 0, 'reach', 0.24, { atk: 0.2, rel: 0.8 }),
+      rx('register', 'pl', 1, 'y', 0.32, { atk: 0.4, rel: 0.8 }),
+      rx('held', 'sh', 1, 'tilt', 0.8, { atk: 0.3, rel: 0.8 }),
+    ],
+  },
+];
+
+const MEDUSAE: Def[] = [
+  {
+    ...STUDY_LIGHT, origin: 'X108', name: 'Moon Jelly', energy: [0.05, 0.8],
+    hue: 0.51, pal: { key: 0, s1: 0.18, s2: 0.39 },
+    bodies: [body({
+      shape: ['medusa', { size: 0.255, speed: 0.68, dome: 0.92, strands: 22, curl: 0.75, depth: 0.8 }],
+      motion: ['sway', { amp: 0.035, tilt: 0.1, period: 4 }], material: ['fill'], emit: ['none'],
+    })],
+    reactions: [
+      rx('held', 'sh', 0, 'dome', 0.45, { atk: 0.25, rel: 0.7 }),
+      rx('vocals', 'sh', 0, 'lace', 0.7, { atk: 0.2, rel: 0.5 }),
+      rx('noteon', 'sh', 0, 'spark', 1, { atk: 0.05, rel: 0.45 }),
+    ],
+  },
+  {
+    ...STUDY_LIGHT, origin: 'X109', name: 'Solar Nettle', energy: [0.2, 1],
+    hue: 0.075, pal: { key: 0, s1: 0.9, s2: 0.1 },
+    bodies: [body({
+      shape: ['medusa', { size: 0.295, dome: 0.63, speed: 1.15, pulse: 1, ribs: 22, strands: 24, length: 3.35, curl: 0.85, lace: 1, mist: 0.3 }],
+      place: ['point', { angle: -0.115, x: 0.055 }], material: ['fill'], emit: ['none'],
+    })],
+    reactions: [
+      rx('bass', 'sh', 0, 'speed', 0.45, { atk: 0.13, rel: 0.6 }),
+      rx('tension', 'sh', 0, 'drift', 0.8, { atk: 0.35, rel: 0.75 }),
+      rx('drums', 'sh', 0, 'depth', 0.6, { atk: 0.06, rel: 0.3 }),
+    ],
+  },
+  {
+    ...STUDY_LIGHT, origin: 'X110', name: 'Plankton Ballet', energy: [0, 0.75],
+    hue: 0.41, pal: { key: 0, s1: 0.12, s2: 0.41 },
+    bodies: [body({
+      shape: ['medusa', { size: 0.175, dome: 1.3, strands: 12, speed: 0.55, length: 3, ribs: 9 }],
+      place: ['point', { x: -0.145, y: 0.06, angle: 0.05 }], material: ['fill'], emit: ['none'],
+    }), body({
+      shape: ['medusa', { size: 0.115, pulse: 1, speed: 1.1, curl: 0.95, mist: 0.18, dome: 0.9 }],
+      place: ['point', { x: 0.17, y: -0.11, angle: -0.05 }], color: ['fixed', { hue: 0.65 }],
+      material: ['fill'], emit: ['none'],
+    })],
+    reactions: [
+      rx('legato', 'sh', 0, 'curl', 0.9, { atk: 0.25, rel: 0.75 }),
+      rx('register', 'pl', 1, 'y', 0.51, { atk: 0.32, rel: 0.7 }),
+      rx('rising', 'sh', 1, 'speed', 0.7, { atk: 0.16, rel: 0.5 }),
+    ],
+  },
+];
+
+const ARCADES: Def[] = [
+  {
+    ...STUDY_LIGHT, origin: 'X111', name: 'Midnight Express', energy: [0.3, 1],
+    hue: 0.55, pal: { key: 0, s1: 0.33, s2: 0.17 },
+    bodies: [body({
+      shape: ['arcade', { speed: 1.45, width: 1.16, spacing: 1.1, wet: 1, spectrum: 1 }],
+      material: ['fill'], emit: ['none'],
+    })],
+    reactions: [
+      rx('bass', 'sh', 0, 'speed', 0.35, { atk: 0.15, rel: 0.55 }),
+      rx('bright', 'sh', 0, 'trim', 0.7, { atk: 0.15, rel: 0.5 }),
+      rx('drums', 'sh', 0, 'pool', 0.9, { atk: 0.06, rel: 0.3 }),
+    ],
+  },
+  {
+    ...STUDY_LIGHT, origin: 'X112', name: 'Amber Cloister', energy: [0, 0.75],
+    hue: 0.02, pal: { key: 0, s1: 0.1, s2: 0.52 },
+    bodies: [body({
+      shape: ['arcade', { form: 1, width: 0.72, height: 1.48, speed: 0.5, spacing: 0.85, bend: 0, trim: 1, rough: 0.9, haze: 0.75 }],
+      material: ['fill', { gain: 0.85 }], emit: ['none'],
+    })],
+    reactions: [
+      rx('vocals', 'sh', 0, 'width', 0.55, { atk: 0.4, rel: 0.95 }),
+      rx('held', 'sh', 0, 'wet', 0.4, { atk: 0.32, rel: 0.8 }),
+      rx('resolve', 'sh', 0, 'haze', 0.5, { atk: 0.12, rel: 0.8 }),
+    ],
+  },
+  {
+    ...STUDY_LIGHT, origin: 'X113', name: 'Reverse Polarity', energy: [0.3, 1],
+    hue: 0.38, pal: { key: 0, s1: 0.19, s2: 0.92 },
+    bodies: [body({
+      shape: ['arcade', { form: 2, width: 1.38, height: 0.62, bend: -0.56, speed: -1.4, spacing: 1.6, trim: 0.22, wet: 0.45, chase: 1 }],
+      material: ['fill'], emit: ['none'],
+    })],
+    reactions: [
+      rx('swing', 'sh', 0, 'bend', 0.85, { atk: 0.4, rel: 0.9 }),
+      rx('bass', 'sh', 0, 'height', 0.45, { atk: 0.16, rel: 0.45 }),
+      rx('build', 'sh', 0, 'speed', -0.35, { atk: 0.25, rel: 0.65 }),
+    ],
+  },
+];
+
+const RIPPLES: Def[] = [
+  {
+    ...STUDY_LIGHT, origin: 'X114', name: 'Standing Silk', energy: [0.05, 0.9],
+    hue: 0.55, pal: { key: 0, s1: 0.3, s2: 0.96 },
+    bodies: [body({
+      shape: ['fabric', { size: 0.345, aspect: 1.65, folds: 14, drape: 0.12, flutter: 0.35, depth: 0.95 }],
+      deform: ['ripple', { amp: 0.36, span: 0.32, decay: 0.85, rate: 0.5 }],
+      material: ['iridescent', { gain: 1.2, prism: 0.55, sheen: 0.8 }], emit: ['none'],
+    })],
+    reactions: [
+      rx('bass', 'de', 0, 'amp', 0.48, { atk: 0.12, rel: 0.45 }),
+      rx('register', 'de', 0, 'x', 0.4, { atk: 0.45, rel: 0.9 }),
+    ],
+  },
+  {
+    ...STUDY_LIGHT, origin: 'X115', name: 'Echo Spindle', energy: [0.2, 1],
+    hue: 0.88, pal: { key: 0, s1: 0.21, s2: 0.64 }, carrier: 'warp', decay: 0.91,
+    bodies: [body({
+      shape: ['superscope', { family: 4, p: 5, q: 7, n: 2048, spinX: 0.0625, spinY: -0.125, size: 0.29, audio: 0.2, persp: 0.2 }],
+      deform: ['ripple', { amp: 0.65, rate: -1, span: 0.28, decay: 1.1 }],
+      material: ['line', { width: 1.3, gain: 0.7 }], color: ['age', { rate: 0.125 }], emit: ['trail'],
+    })],
+    reactions: [
+      rx('tension', 'de', 0, 'span', 0.4, { atk: 0.3, rel: 0.8 }),
+      rx('noteon', 'de', 0, 'amp', 0.55, { atk: 0.04, rel: 0.4 }),
+    ],
+  },
+  {
+    ...STUDY_LIGHT, origin: 'X116', name: 'Tidal Atlas', energy: [0.05, 0.95],
+    hue: 0.48, pal: { key: 0, s1: 0.14, s2: 0.6 },
+    bodies: [body({
+      shape: ['cells', { mode: 1, scale: 6.5, warp: 0.12, wall: 0.3, speed: 0.24, var: 1, pulse: 0.55 }],
+      deform: ['ripple', { amp: 0.4, rate: 0.5, span: 0.36, decay: 1.2, x: -0.17 }],
+      material: ['fill', { gain: 1.25 }], emit: ['none'],
+    })],
+    reactions: [
+      rx('register', 'de', 0, 'x', 0.7, { atk: 0.55, rel: 1 }),
+      rx('vocals', 'de', 0, 'amp', 0.5, { atk: 0.22, rel: 0.65 }),
+      rx('drums', 'sh', 0, 'wall', 0.42, { atk: 0.05, rel: 0.35 }),
+    ],
+  },
+];
+
+const ALL_DEFS: Def[] = [...DEFS, ...MILKDROP, ...CHOREO, ...PHYSICS, ...AVS, ...RAYMARCH, ...AGENTS, ...ECOSYSTEM, ...DRIFT, ...LANDSCAPE, ...HARMONY, ...GROOVE, ...DEJAVU, ...EVOLVED, ...TIMBRE, ...LYRICS, ...NOTES, ...ART, ...ART2, ...ART3, ...ART4, ...TORONTO_X36, ...ART5, ...LILIES, ...TORONTO_X37, ...TORONTO_X38, ...FLOWERS, ...STUDIES, ...BODY_STUDIES, ...MUSIC_STUDIES, ...SURFACE_STUDIES, ...SHELL_STUDIES, ...RECOIL_STUDIES, ...UNDULATE_STUDIES, ...PLUME_STUDIES, ...WEAVE_STUDIES, ...RAINBOW_LILIES, ...NEON_LILIES, ...RIBBON_STUDIES, ...LIGHTNING_STUDIES, ...DARK_RIBBONS, ...DISPLAY_RIBBONS, ...LIGHTNING_EMISSIONS, ...FRACTURE_STUDIES, ...ORIGAMI_STUDIES, ...FERROFLUID_STUDIES, ...PLANETS, ...MEDUSAE, ...ARCADES, ...RIPPLES];
 export const SEEDS: Seed[] = [...ALL_DEFS.map(build), ...USER_GENOMES.map((u) => ({ origin: u.origin, name: u.name, genome: repair(u.genome) }))];
 /** The reactions each seed was written with, before repair (the tests check repair kept every one as written). */
 export const SEED_DECLARED_REACTIONS: Record<string, readonly ReactionGene[]> = Object.fromEntries([
