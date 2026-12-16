@@ -46,6 +46,9 @@ export function paramInactiveReason(g: Genome, t: Target, key: string): string |
     if (key === 'grain' && g.carrier.p.sharpen <= 0.001) return 'Raise Sharpen to use grain.';
     if (key === 'wsize' && g.carrier.p.water <= 0.001) return 'Raise Water to use drop size.';
   }
+  if (t.t === 'op' && g.chain[t.j]?.op === 'inversion' && g.chain[t.j].stage === 'warp' && key === 'rim') {
+    return 'Switch to the view stage to light the lens rims.';
+  }
   if (t.t === 'tone') {
     if (key === 'reflectY' && g.tone.p.reflect < 0.5) return 'Turn on Reflect to set its position.';
     if (['bump', 'light', 'gloss', 'metal'].includes(key) && g.tone.p.relief <= 0.001) return 'Raise Relief to use this setting.';

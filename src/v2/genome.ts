@@ -45,6 +45,10 @@ import { FRACTURE_SCHEMA } from './genes/fracture';
 import { LIGHTNING_SCHEMA, LIGHTNING_EMIT_SCHEMA } from './genes/lightning';
 import { RIBBON_SCHEMA, repairRibbonPath, type RibbonPoint } from './genes/ribbon';
 import { LILY_SCHEMA } from './genes/lily';
+import { oracle } from './genes/oracle';
+import { mirage } from './genes/mirage';
+import { LEVIATHAN_SCHEMA } from './genes/leviathan';
+import { INVERSION_SCHEMA } from './genes/inversion';
 import { planet } from './genes/planet';
 import { medusa } from './genes/medusa';
 import { arcade } from './genes/arcade';
@@ -103,7 +107,7 @@ export const TURNS = [-1, -0.5, -0.25, -0.125, -0.0625, 0, 0.0625, 0.125, 0.25, 
 // ------------------------------------------------------------------ chain
 
 export const MOTION_OPS = ['zoom', 'rotate', 'translate', 'swirl', 'twist', 'ripple', 'noise', 'push', 'quad'] as const;
-export const FOLD_OPS = ['mirror', 'tile', 'polar', 'kaleido', 'stretch', 'tunnel', 'mosaic'] as const;
+export const FOLD_OPS = ['mirror', 'tile', 'polar', 'kaleido', 'stretch', 'tunnel', 'mosaic', 'inversion'] as const;
 export const VAR_OPS = FLAME_VARIATIONS.map((v) => `v_${v}`) as `v_${FlameVar}`[];
 export type OpKind = (typeof MOTION_OPS)[number] | (typeof FOLD_OPS)[number] | `v_${FlameVar}`;
 export const OP_KINDS: OpKind[] = [...MOTION_OPS, ...FOLD_OPS, ...VAR_OPS];
@@ -140,6 +144,7 @@ export const OP_SCHEMAS: Record<string, Schema> = {
   tunnel: TUNNEL_SCHEMA,
   // Mosaic: the picture broken into tiles, LED dots or hexagons (see genes/mosaic.ts).
   mosaic: MOSAIC_SCHEMA,
+  inversion: INVERSION_SCHEMA,
   stretch: { base: P(-0.4, 0.2, -0.16), amt: P(0, 1.5, 0.9), beat: P(0, 0.4, 0.18), strips: I(8, 64, 32), win: P(0, 1, 1), sky: P(0, 1, 0) },
 };
 for (const v of VAR_OPS) OP_SCHEMAS[v] = VAR_SCHEMA;
@@ -177,7 +182,7 @@ export interface OpGene {
 
 // ---------------------------------------------------------------- shapes
 
-export const SHAPE_KINDS = ['dot', 'polygon', 'star', 'segment', 'solid', 'bars', 'curve', 'plasma', 'aurora', 'terrain', 'edge', 'flame', 'superscope', 'beams', 'scene', 'cells', 'cymatics', 'landscape', 'tonnetz', 'notes', 'compound', 'branch', 'fabric', 'linkage', 'shell', 'plume', 'lily', 'ribbon', 'lightning', 'fracture', 'origami', 'ferrofluid', 'planet', 'medusa', 'arcade'] as const;
+export const SHAPE_KINDS = ['dot', 'polygon', 'star', 'segment', 'solid', 'bars', 'curve', 'plasma', 'aurora', 'terrain', 'edge', 'flame', 'superscope', 'beams', 'scene', 'cells', 'cymatics', 'landscape', 'tonnetz', 'notes', 'compound', 'branch', 'fabric', 'linkage', 'shell', 'plume', 'lily', 'ribbon', 'lightning', 'fracture', 'origami', 'ferrofluid', 'planet', 'medusa', 'arcade', 'oracle', 'mirage', 'leviathan'] as const;
 export type ShapeKind = (typeof SHAPE_KINDS)[number];
 /**
  * sdf: a distance field in the body's local space (every material and placement applies).
@@ -210,6 +215,7 @@ export const SHAPE_CLASS: Record<ShapeKind, ShapeClass> = {
   origami: 'field',
   ferrofluid: 'field',
   planet: 'field', medusa: 'field', arcade: 'field',
+  oracle: 'field', mirage: 'field', leviathan: 'field',
 };
 /** Shapes the shared GPU state allows once per genome (wireframe segments, the flame sim). */
 export const UNIQUE_SHAPES: ShapeKind[] = ['solid', 'flame', 'scene', 'landscape'];
@@ -264,6 +270,7 @@ export const SHAPE_SCHEMAS: Record<ShapeKind, Schema> = {
   origami: ORIGAMI_SCHEMA,
   ferrofluid: FERROFLUID_SCHEMA,
   planet: planet.schema, medusa: medusa.schema, arcade: arcade.schema,
+  oracle: oracle.schema, mirage: mirage.schema, leviathan: LEVIATHAN_SCHEMA,
 };
 
 /** True when this shape has a distance field (it can be fused, painted over, masked by). */
@@ -1456,6 +1463,9 @@ export function speciesScores(g: Genome): Record<Species, number> {
       case 'solid': s.wire += 2.6 * w * shapeW; break;
       case 'plasma': s.plasma += 2.6 * w; break;
       case 'aurora': s.aurora += 2.6 * w; break;
+      case 'oracle': s.mirror += 2.4 * w; s.plasma += w; break;
+      case 'mirage': s.terrain += 2.8 * w; s.depth += 0.6 * w; break;
+      case 'leviathan': s.chrome += 2.4 * w; s.depth += w; break;
       case 'planet': s.depth += 2.4 * w; s.stars += w; break;
       case 'medusa': s.aurora += 2.4 * w; s.ink += 0.6 * w; break;
       case 'arcade': s.depth += 2.4 * w; s.spectrum += w; break;
@@ -1543,6 +1553,7 @@ export function speciesScores(g: Genome): Record<Species, number> {
       case 'kaleido': s.mirror += 2.2; break;
       case 'polar': s.vortex += 1; break;
       case 'tunnel': s.vortex += 3.2; break;
+      case 'inversion': s.mirror += 3.1; s.depth += 0.6; break;
       case 'mosaic': s.mirror += 3; s.stars += p.shape === 1 ? 0.8 : 0; break;
       case 'push': if (p.axis === 0) s.mirror += 0.5; else s.vortex += 0.5; break;
       case 'quad': s.flame += Math.min(1.6, p.amt * o.w); s.plasma += Math.min(1.2, p.amt * o.w * 0.6); break;
@@ -1583,7 +1594,7 @@ export function energyOf(g: Genome): Energy {
  */
 export function estimateCost(g: Genome): number {
   let ms = 0.45; // feedback + composite + bloom + exposure + final
-  for (const o of g.chain) ms += o.op === 'noise' ? 1.1 : isVarOp(o.op) ? 0.15 : o.op === 'stretch' ? 0.1 : 0.03;
+  for (const o of g.chain) ms += o.op === 'inversion' ? 0.65 : o.op === 'noise' ? 1.1 : isVarOp(o.op) ? 0.15 : o.op === 'stretch' ? 0.1 : 0.03;
   if (g.carrier.kind === 'fluid') ms += 0.5;
   if (g.carrier.kind === 'flow') ms += 0.35;
   if (g.carrier.p.blur > 0) ms += 0.2;
@@ -1618,9 +1629,9 @@ const SDF_COST: Record<ShapeKind, number> = {
   dot: 0.3, polygon: 0.3, star: 0.35, segment: 0.3, solid: 4.0, bars: 0.1, curve: 0.25, aurora: 0.6,
   plasma: 0.5, terrain: 0.5, edge: 0.3, flame: 0.3, superscope: SUPERSCOPE_COST,
   beams: 0.3, scene: 0.3, cells: 0.4, cymatics: 0.3, landscape: 0.3, tonnetz: 0.3, notes: 0.3, compound: 0.35, branch: 0.8, fabric: 0.6, linkage: 1.1, shell: 1.4, plume: 0.8, lily: 1.4, ribbon: 0.4, lightning: 0.4, fracture: 0.4, origami: 0.4, ferrofluid: 0.4,
-  planet: 0.4, medusa: 0.4, arcade: 0.4,
+  planet: 0.4, medusa: 0.4, arcade: 0.4, oracle: 0.4, mirage: 0.4, leviathan: 0.4,
 };
-const FIELD_COST: Partial<Record<ShapeKind, number>> = { plasma: 6.3, aurora: 1.5, edge: 0.05, tonnetz: TONNETZ_COST, notes: NOTES_COST, ribbon: 1.5, lightning: 1.4, fracture: 1.6, origami: 1.2, ferrofluid: 4.0, planet: 2.0, medusa: 2.4, arcade: 3.6 };
+const FIELD_COST: Partial<Record<ShapeKind, number>> = { plasma: 6.3, aurora: 1.5, edge: 0.05, tonnetz: TONNETZ_COST, notes: NOTES_COST, ribbon: 1.5, lightning: 1.4, fracture: 1.6, origami: 1.2, ferrofluid: 4.0, planet: 2.0, medusa: 2.4, arcade: 3.6, oracle: 2.2, mirage: 2.3, leviathan: 1.5 };
 const MATERIAL_COST: Record<MaterialKind, number> = { line: 0.05, fill: 0.05, glow: 0.05, dots: 0.1, textured: 0.35, chrome: 0.45, iridescent: 0.1 };
 /** One evaluation of a shape; a wireframe costs by its segment count (plus the inner solid). */
 function shapeEvalCost(sh: ShapeGene): number {

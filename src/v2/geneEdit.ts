@@ -293,6 +293,7 @@ const CHOICE_NAMES: Record<string, string[]> = {
   'scene.scene': [...SCENE_KINDS],
   'scene.cam': [...SCENE_CAMS],
   'bars.mode': ['baseline', 'arc', 'ring', 'mirrored'],
+  'leviathan.form': ['wheel', 'serpent', 'trefoil'],
   'arcade.form': ['round', 'pointed', 'square'],
   'curve.form': ['wave', 'circle', 'spiral', 'lissajous', 'arc', 'harmonograph'],
   'edge.mode': ['skyline', 'melody', 'rain', 'ridge'],

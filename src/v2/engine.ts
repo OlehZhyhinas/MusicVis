@@ -55,6 +55,10 @@ import { packUndulate } from './genes/undulate';
 import { weaveOffset } from './genes/weave';
 import { recoilImpulse, stepRecoil } from './genes/recoil';
 import { packLily } from './genes/lily';
+import { oracle } from './genes/oracle';
+import { mirage } from './genes/mirage';
+import { LeviathanSimulation } from './genes/leviathan';
+import { packInversion } from './genes/inversion';
 import { planet } from './genes/planet';
 import { medusa } from './genes/medusa';
 import { arcade } from './genes/arcade';
@@ -88,6 +92,8 @@ interface BodyClock {
   barPhase: number;
   beatPhase: number;
 }
+
+const CLOCKED_FIELDS = { planet, medusa, arcade, oracle, mirage };
 
 /** One copy of a body this frame: position, angle, scale, level (brightness), hue offset, previous position. */
 interface Copy {
@@ -685,7 +691,7 @@ export class Slot {
   readonly lightning = new Map<number, LightningRenderer>();
   readonly arcs = new Map<number, LightningRenderer>();
   readonly liquids = new Map<number, FerrofluidRenderer>();
-  readonly sculptures = new Map<number, { mesh: SculptureMeshRenderer; fracture: FractureSimulation; origami: OrigamiSimulation }>();
+  readonly sculptures = new Map<number, { mesh: SculptureMeshRenderer; fracture: FractureSimulation; origami: OrigamiSimulation; leviathan: LeviathanSimulation }>();
   readonly ribbons = new Map<number, RibbonRenderer>();
   readonly displays = new Map<number, { source: Genome; key: string; stage: Stage }>();
   rem: number[] = [];
@@ -1326,6 +1332,9 @@ export class Stage {
           a[j] = o.p.n;
           a[j + 1] = F.spin * o.p.lock;
           this.loosen(s, b, j, i, o.stage, true);
+          break;
+        case 'inversion':
+          packInversion(a, b, j, P, s.mem, `op${i}.lens`, sdt * F.speed, F.beatPulse);
           break;
         case 'mosaic':
           packMosaic(a, j, P, o.p, F.stem[1], F.spin);
@@ -2115,16 +2124,20 @@ export class Stage {
         liquid.simulation.step(p,{hit:F.hitGate,onset:F.onset[0],noteOn:F.notes?.on??0,held:F.notes?.held??0,legato:F.notes?.legato??0,bass:F.stem[1],vocals:F.stem[2],pitch:F.notes?.pitch??60},sdt);
         E[o]=p.size;return p.size*2.15;
       }
-      case 'origami': case 'fracture': {
+      case 'leviathan': case 'origami': case 'fracture': {
         let sculpt=s.sculptures.get(bi);
-        if(!sculpt){sculpt={mesh:new SculptureMeshRenderer(this.eng.gl,this.eng.hdr),fracture:new FractureSimulation(),origami:new OrigamiSimulation()};s.sculptures.set(bi,sculpt);}
+        if(!sculpt){sculpt={mesh:new SculptureMeshRenderer(this.eng.gl,this.eng.hdr),fracture:new FractureSimulation(),origami:new OrigamiSimulation(),leviathan:new LeviathanSimulation()};s.sculptures.set(bi,sculpt);}
         const p=Object.fromEntries(Object.keys(SHAPE_SCHEMAS[sh.kind]).map(k=>[k,P(k)])),mesh=sculpt.mesh;
-        const simulation=sh.kind==='origami'?sculpt.origami:sculpt.fracture;mesh.mode=sh.kind==='origami'?1:0;
+        const simulation = sculpt[sh.kind];
+        mesh.mode = sh.kind === 'leviathan' ? 2 : sh.kind === 'origami' ? 1 : 0;
         mesh.vertices=simulation.step(p,{hit:F.hitGate,onset:F.onset[0],noteOn:F.notes?.on??0,held:F.notes?.held??0,legato:F.notes?.legato??0,bass:F.stem[1],vocals:F.stem[2],pitch:F.notes?.pitch??60},sdt);
         mesh.time=simulation.time;mesh.turn=sh.kind==='origami'?0.35+0.6*Math.sin(p.turn*mesh.time*TAU):p.turn*mesh.time*TAU;mesh.tilt=p.tilt*TAU;
         mesh.hue=this.bodyHue;mesh.prism=p.prism;mesh.clarity=p.clarity;mesh.pulse=F.beatPulse*0.25;
         mesh.style=['line','fill','glow','dots','textured','chrome','iridescent'].indexOf(b.material.kind);
-        E[o]=p.size;return p.size*2.15;
+        // A long spine needs more room across a portrait screen.
+        const fit = sh.kind === 'leviathan' ? Math.min(1, F.aspect * (p.form === 1 ? 1.08 : 1.16)) : 1;
+        E[o] = p.size * fit;
+        return E[o] * 2.15;
       }
       case 'ribbon': {
         let ribbon=s.ribbons.get(bi);
@@ -2183,7 +2196,8 @@ export class Stage {
         }
         return 0.2;
       }
-      case 'plasma': case 'terrain': case 'edge': case 'beams': case 'scene': case 'cells': case 'cymatics': case 'landscape': case 'tonnetz': case 'notes': case 'planet': case 'medusa': case 'arcade':
+      case 'plasma': case 'terrain': case 'edge': case 'beams': case 'scene': case 'cells': case 'cymatics': case 'landscape': case 'tonnetz': case 'notes':
+      case 'planet': case 'medusa': case 'arcade': case 'oracle': case 'mirage':
         this.packField(s, b, bi, sdt, copies);
         return 0.2;
       case 'flame':
@@ -2276,8 +2290,8 @@ export class Stage {
         E[o + 8] = P('terrain'); E[o + 9] = P('flash');
         break;
       }
-      case 'planet': case 'medusa': case 'arcade': {
-        const field = sh.kind === 'planet' ? planet : sh.kind === 'medusa' ? medusa : arcade;
+      case 'planet': case 'medusa': case 'arcade': case 'oracle': case 'mirage': {
+        const field = CLOCKED_FIELDS[sh.kind];
         field.pack(E, o, P, m, key, sdt, F.speed, F.beatPulse);
         break;
       }

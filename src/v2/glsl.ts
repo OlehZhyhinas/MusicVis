@@ -17,6 +17,9 @@ import { SCULPTURE_FIELD } from './genes/meshGeometry';
 import { LIGHTNING_FIELD } from './genes/lightning';
 import { RIBBON_FIELD } from './genes/ribbon';
 import { LILY_GLSL } from './genes/lily';
+import { ORACLE_GLSL } from './genes/oracle';
+import { MIRAGE_GLSL } from './genes/mirage';
+import { INVERSION_GLSL } from './genes/inversion';
 import { PLANET_GLSL } from './genes/planet';
 import { MEDUSA_GLSL } from './genes/medusa';
 import { ARCADE_GLSL } from './genes/arcade';
@@ -153,6 +156,7 @@ float segZ(int i) { return uSegZ[i / 4][i % 4]; }
 float smin(float a, float b, float k) { float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0); return mix(b, a, h) - k * h * (1.0 - h); }
 // View-stage ops may scale the sampled picture and add light (stretch); ignored in the feedback pass.
 float vMul = 1.0;
+float lensVisibility = 1.0;
 vec3 vAdd = vec3(0.0);
 // Grid cells pass their twinkle to the materials.
 float gTw = 1.0;
@@ -184,6 +188,7 @@ const OP_GLSL: Record<string, string> = {
   polar: `{ float a = mod(atan(p.y, p.x) + OA.y + PI, TAU) - PI; float r = length(p); if (OB.w != 0.0) a += OB.w * 0.7 * sin(r * 5.0 + OB.z) * step(0.0, a); p = vec2(a / PI * uAspect * 0.5, r * 2.0 * OA.x - 0.5); }`,
   tunnel: TUNNEL_GLSL,
   mosaic: MOSAIC_GLSL,
+  inversion: INVERSION_GLSL,
   kaleido: `{ float seg = TAU / OA.x; float a0 = atan(p.y, p.x) + OA.y; float a = mod(a0, seg); a = abs(a - seg * 0.5); float r = length(p); if (OB.w != 0.0) { float j = hash11(mod(floor(a0 / seg), OA.x) * 3.1 + OB.z) - 0.5; a += j * seg * 0.9 * OB.w; r *= 1.0 + j * 0.35 * OB.w; } p = r * vec2(cos(a), sin(a)); }`,
 };
 
@@ -486,6 +491,8 @@ vec3 FLD(vec2 p) {
   c += mix(pal(A.y), vec3(1.0), 0.3) * glow(y - h, 0.003) * (0.4 + 0.8 * uLoud);
   return c * A.x * uAccum;
 }`,
+  oracle: ORACLE_GLSL,
+  mirage: MIRAGE_GLSL,
   planet: PLANET_GLSL,
   medusa: MEDUSA_GLSL,
   arcade: ARCADE_GLSL,
@@ -814,10 +821,11 @@ function bodyCode(b: BodyGene, bi: number, shared: Set<string>): BodyCode {
   let pre = '';
   let fieldHelpers = '';
   if (b.shape.kind === 'lightning') pre += `uniform sampler2D uLightning${bi};\n`;
-  if ((b.shape.kind === 'fracture' || b.shape.kind === 'origami' || b.shape.kind === 'ferrofluid')) pre += `uniform sampler2D uSculpture${bi};\n`;
+  const sculpture = b.shape.kind === 'fracture' || b.shape.kind === 'origami' || b.shape.kind === 'ferrofluid' || b.shape.kind === 'leviathan';
+  if (sculpture) pre += `uniform sampler2D uSculpture${bi};\n`;
   if (b.shape.kind === 'ribbon') pre += `uniform sampler2D uRibbon${bi};\n`;
   if (cls === 'field') {
-    const [hs, fld] = splitField((b.shape.kind === 'scene' ? sceneField(b.material.kind) : b.shape.kind === 'landscape' ? landField(b.material.kind) : (b.shape.kind === 'fracture' || b.shape.kind === 'origami' || b.shape.kind === 'ferrofluid') ? SCULPTURE_FIELD.replace(/SCULPTURE_TEX/g, `uSculpture${bi}`) : b.shape.kind === 'ribbon' ? RIBBON_FIELD.replace(/RIBBON_TEX/g, `uRibbon${bi}`) : b.shape.kind === 'lightning' ? LIGHTNING_FIELD.replace(/LIGHTNING_TEX/g, `uLightning${bi}`) : FIELD_GLSL[b.shape.kind]) ?? '');
+    const [hs, fld] = splitField((b.shape.kind === 'scene' ? sceneField(b.material.kind) : b.shape.kind === 'landscape' ? landField(b.material.kind) : sculpture ? SCULPTURE_FIELD.replace(/SCULPTURE_TEX/g, `uSculpture${bi}`) : b.shape.kind === 'ribbon' ? RIBBON_FIELD.replace(/RIBBON_TEX/g, `uRibbon${bi}`) : b.shape.kind === 'lightning' ? LIGHTNING_FIELD.replace(/LIGHTNING_TEX/g, `uLightning${bi}`) : FIELD_GLSL[b.shape.kind]) ?? '');
     // Helpers that take this body's slots or suffix come out different per body and stay.
     const own = slot(hs, bi, sfx);
     if (!shared.has(own)) { shared.add(own); fieldHelpers = own; }
@@ -1170,7 +1178,7 @@ void main() {
   // Water: the carried picture is read through the ripple field's slope (refraction).
   vec2 wsl = uWaterAmt > 0.0 ? waterSlope(vUv) : vec2(0.0);
   suv += clamp(wsl, -0.5, 0.5) * uWaterAmt * 0.005;
-  vec3 pv = prevAt(suv);
+  vec3 pv = prevAt(suv) * lensVisibility;
   // Glint on the slopes facing the light, scaled by the per-frame fade so it holds steady instead of piling up.
   if (uWaterAmt > 0.0) pv += mix(uColA, vec3(1.0), 0.3) * min(max(dot(wsl, vec2(-0.6, 0.8)), 0.0), 0.5) * uWaterAmt * uLayerK * 0.6;
   // With a border, whatever the warp pulls in from beyond the edge is the border colour (clamped
@@ -1241,7 +1249,7 @@ ${topDraw}  float l = max(c.r, max(c.g, c.b));
 #else
   vec3 c = reliefLit(q, fb(q)) * vMul + vAdd;
 ${topDraw}#endif
-  c *= att;
+  c *= att * lensVisibility;
 #ifdef REFLECT
   c += uColC * glow(p.y - uReflectY, 0.0012) * 0.06 * step(0.99, att);
 #endif

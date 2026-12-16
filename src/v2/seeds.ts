@@ -45,7 +45,7 @@ import { part, type CompoundPart } from './genes/compound';
 // Compound parts for seed bodies: part('capsule', 'union', { y: 0.5, sx: 0.1, sy: 1, m: 0.6 }).
 export { part };
 
-export const SEED_VERSION = 180;
+export const SEED_VERSION = 181;
 
 export interface Seed {
   origin: string; // source preset id, e.g. 'E07'
@@ -4897,7 +4897,180 @@ const RIPPLES: Def[] = [
   },
 ];
 
-const ALL_DEFS: Def[] = [...DEFS, ...MILKDROP, ...CHOREO, ...PHYSICS, ...AVS, ...RAYMARCH, ...AGENTS, ...ECOSYSTEM, ...DRIFT, ...LANDSCAPE, ...HARMONY, ...GROOVE, ...DEJAVU, ...EVOLVED, ...TIMBRE, ...LYRICS, ...NOTES, ...ART, ...ART2, ...ART3, ...ART4, ...TORONTO_X36, ...ART5, ...LILIES, ...TORONTO_X37, ...TORONTO_X38, ...FLOWERS, ...STUDIES, ...BODY_STUDIES, ...MUSIC_STUDIES, ...SURFACE_STUDIES, ...SHELL_STUDIES, ...RECOIL_STUDIES, ...UNDULATE_STUDIES, ...PLUME_STUDIES, ...WEAVE_STUDIES, ...RAINBOW_LILIES, ...NEON_LILIES, ...RIBBON_STUDIES, ...LIGHTNING_STUDIES, ...DARK_RIBBONS, ...DISPLAY_RIBBONS, ...LIGHTNING_EMISSIONS, ...FRACTURE_STUDIES, ...ORIGAMI_STUDIES, ...FERROFLUID_STUDIES, ...PLANETS, ...MEDUSAE, ...ARCADES, ...RIPPLES];
+const ORACLES: Def[] = [
+  {
+    ...STUDY_LIGHT, origin: 'X117', name: 'Do Not Blink', energy: [0.1, 1],
+    hue: 0.49, pal: { key: 0, s1: 0.21, s2: 0.6 },
+    bodies: [body({
+      shape: ['oracle', { size: 0.255, eyes: 9, orbit: 1.41, blink: 1, crown: 0.85, gild: 1 }],
+      material: ['fill'], emit: ['none'],
+    })],
+    reactions: [
+      rx('bass', 'sh', 0, 'pupil', 0.7, { atk: 0.08, rel: 0.35 }),
+      rx('held', 'sh', 0, 'open', 0.48, { atk: 0.22, rel: 0.6 }),
+      rx('drums', 'sh', 0, 'rays', 0.95, { atk: 0.04, rel: 0.34 }),
+    ],
+  },
+  {
+    ...STUDY_LIGHT, origin: 'X118', name: 'Velvet Basilisk', energy: [0.05, 0.85],
+    hue: 0.27, pal: { key: 0, s1: 0.16, s2: 0.8 },
+    bodies: [body({
+      shape: ['oracle', { size: 0.49, speed: 0.4, eyes: 0, open: 0.61, slit: 1, gaze: 1, pupil: 0.46, rays: 0.8, crown: 0.34 }],
+      material: ['fill'], emit: ['none'],
+    })],
+    reactions: [
+      rx('vocals', 'sh', 0, 'slit', -1.5, { atk: 0.17, rel: 0.52 }),
+      rx('tension', 'sh', 0, 'open', -0.58, { atk: 0.3, rel: 0.7 }),
+      rx('noteon', 'sh', 0, 'gild', 0.52, { atk: 0.05, rel: 0.45 }),
+    ],
+  },
+  {
+    ...STUDY_LIGHT, origin: 'X119', name: 'Saint of Static', energy: [0.25, 1],
+    hue: 0.97, pal: { key: 0, s1: 0.57, s2: 0.83 },
+    bodies: [body({
+      shape: ['oracle', { size: 0.21, speed: 1.4, eyes: 15, orbit: 1.72, open: 1, blink: 0.7, rays: 1, crown: 1 }],
+      deform: ['ripple', { amp: 0.29, span: 0.28, rate: -0.5, decay: 0.84 }],
+      place: ['point', { angle: 0.25 }], material: ['fill', { gain: 1.2 }], emit: ['none'],
+    })],
+    reactions: [
+      rx('bass', 'de', 0, 'amp', 0.4, { atk: 0.14, rel: 0.5 }),
+      rx('register', 'sh', 0, 'orbit', 0.51, { atk: 0.4, rel: 0.8 }),
+      rx('build', 'sh', 0, 'speed', 0.6, { atk: 0.25, rel: 0.7 }),
+    ],
+  },
+];
+
+const MIRAGES: Def[] = [
+  {
+    ...STUDY_LIGHT, origin: 'X120', name: 'The Sun Is Leaking', energy: [0.05, 0.9],
+    hue: 0.98, pal: { key: 0, s1: 0.73, s2: 0.14 },
+    bodies: [body({
+      shape: ['mirage', { sun: 0.218, altitude: 0.186, eclipse: 0, shards: 0.52, melt: 0.83, stripes: 0.68 }],
+      material: ['fill'], emit: ['none'],
+    })],
+    reactions: [
+      rx('bass', 'sh', 0, 'melt', 0.34, { atk: 0.12, rel: 0.48 }),
+      rx('vocals', 'sh', 0, 'shards', 0.72, { atk: 0.2, rel: 0.52 }),
+      rx('bright', 'sh', 0, 'chop', 0.8, { atk: 0.1, rel: 0.52 }),
+    ],
+  },
+  {
+    ...STUDY_LIGHT, origin: 'X121', name: 'Gravity on Loan', energy: [0.05, 0.8],
+    hue: 0.49, pal: { key: 0, s1: 0.12, s2: 0.36 },
+    bodies: [body({
+      shape: ['mirage', { speed: -0.46, sun: 0.29, altitude: 0.11, eclipse: 0.86, melt: 0.26, stripes: 0.15, shards: 0.85, tide: -0.21, mirror: 1, chop: 0.17 }],
+      place: ['point', { angle: 0.5 }], material: ['fill'], emit: ['none'],
+    })],
+    reactions: [
+      rx('held', 'sh', 0, 'eclipse', -0.68, { atk: 0.36, rel: 1.1 }),
+      rx('swing', 'sh', 0, 'float', 0.85, { atk: 0.2, rel: 0.6 }),
+      rx('register', 'sh', 0, 'tide', 0.58, { atk: 0.45, rel: 1.2 }),
+    ],
+  },
+  {
+    ...STUDY_LIGHT, origin: 'X122', name: 'The Witness Below', energy: [0.1, 1],
+    hue: 0.05, pal: { key: 0, s1: 0.57, s2: 0.39 },
+    bodies: [body({
+      shape: ['mirage', { speed: 1.2, sun: 0.095, altitude: 0.27, tide: -0.055, peaks: 0.95, shards: 0.93, stars: 1, stripes: 0, mirror: 0.4 }],
+      material: ['fill', { gain: 0.85 }], emit: ['none'],
+    }), body({
+      shape: ['oracle', { size: 0.156, speed: 0.43, eyes: 0, crown: 0.42, rays: 0.25, slit: 0.65 }],
+      place: ['point', { y: -0.265 }], color: ['fixed', { hue: 0.64 }], material: ['fill'], emit: ['none'],
+    })],
+    reactions: [
+      rx('tension', 'sh', 0, 'altitude', -0.65, { atk: 0.35, rel: 1.2 }),
+      rx('bass', 'sh', 1, 'size', 0.35, { atk: 0.17, rel: 0.5 }),
+      rx('held', 'sh', 1, 'slit', -1.1, { atk: 0.22, rel: 0.55 }),
+    ],
+  },
+];
+
+const LEVIATHANS: Def[] = [
+  {
+    ...STUDY_LIGHT, origin: 'X123', name: 'Cathedral Vertebrae', energy: [0.1, 0.95],
+    hue: 0.075, pal: { key: 0, s1: 0.43, s2: 0.52 },
+    bodies: [body({
+      shape: ['leviathan', { form: 0, size: 0.288, bones: 80, fins: 0.52, armor: 0.108, twist: 0.35, tilt: 0.055, turn: 0.008, prism: 0.18, clarity: 1 }],
+      material: ['chrome', { gain: 1.38 }], emit: ['none'],
+    })],
+    reactions: [
+      rx('held', 'sh', 0, 'fins', 0.48, { atk: 0.23, rel: 0.8 }),
+      rx('tension', 'sh', 0, 'twist', 0.28, { atk: 0.4, rel: 0.9 }),
+    ],
+  },
+  {
+    ...STUDY_LIGHT, origin: 'X124', name: 'A Snake Made of Knives', energy: [0.1, 1],
+    hue: 0.51, pal: { key: 0, s1: 0.22, s2: 0.43 },
+    bodies: [body({
+      shape: ['leviathan', { form: 1, size: 0.374, bones: 74, speed: 1.5, fins: 0.62, armor: 0.105, fold: 0.78, twist: 0.44, surge: 1, turn: 0, tilt: 0.015, prism: 0.43 }],
+      material: ['iridescent', { gain: 1.32 }], emit: ['none'],
+    })],
+    reactions: [
+      rx('drums', 'sh', 0, 'speed', 0.25, { atk: 0.08, rel: 0.44 }),
+      rx('rising', 'sh', 0, 'fold', -1.2, { atk: 0.15, rel: 0.5 }),
+      rx('bright', 'sh', 0, 'prism', 0.65, { atk: 0.18, rel: 0.56 }),
+    ],
+  },
+  {
+    ...STUDY_LIGHT, origin: 'X125', name: 'Impossible Fossil', energy: [0.1, 1],
+    hue: 0.91, pal: { key: 0, s1: 0.19, s2: 0.6 },
+    bodies: [body({
+      shape: ['leviathan', { form: 2, size: 0.294, bones: 96, speed: -0.55, fins: 0.31, armor: 0.145, fold: 0.33, twist: 1.1, turn: -0.016, tilt: 0.04, prism: 0.8 }],
+      material: ['iridescent', { gain: 1.35 }], emit: ['none'],
+    })],
+    reactions: [
+      rx('vocals', 'sh', 0, 'fins', 0.62, { atk: 0.25, rel: 0.75 }),
+      rx('legato', 'sh', 0, 'twist', -0.45, { atk: 0.28, rel: 0.7 }),
+      rx('bass', 'sh', 0, 'armor', 0.5, { atk: 0.1, rel: 0.35 }),
+    ],
+  },
+];
+
+const INVERSIONS: Def[] = [
+  {
+    ...STUDY_LIGHT, origin: 'X126', name: 'The Aquarium Outside Time', energy: [0.05, 0.9],
+    hue: 0.53, pal: { key: 0, s1: 0.32, s2: 0.94 },
+    chain: [op('inversion', { n: 7, size: 0.65, spin: 0.017, zoom: 0.41, lens: 0.55, rim: 0.58 }, 1, 'view')],
+    bodies: [body({
+      shape: ['medusa', { size: 0.218, strands: 13, pulse: 1, speed: 0.92, mist: 0.16, curl: 0.85 }],
+      material: ['fill', { gain: 1.18 }], emit: ['none'],
+    })],
+    reactions: [
+      rx('vocals', 'op', 0, 'lens', 0.58, { atk: 0.3, rel: 0.85 }),
+      rx('bass', 'op', 0, 'pulse', 1, { atk: 0.12, rel: 0.52 }),
+    ],
+  },
+  {
+    ...STUDY_LIGHT, origin: 'X127', name: 'A Thousand Witnesses', energy: [0.18, 1],
+    hue: 0.06, pal: { key: 0, s1: 0.88, s2: 0.11 },
+    chain: [op('inversion', { n: 5, size: 0.49, orbit: 0.085, spin: -0.024, zoom: 0.26, lens: 0.83, pulse: 0.55, rim: 0.35 }, 1, 'view')],
+    bodies: [body({
+      shape: ['oracle', { size: 0.243, speed: 0.66, eyes: 0, crown: 1, gaze: 1, open: 0.92, blink: 0.9, rays: 0.35 }],
+      material: ['fill'], emit: ['none'],
+    })],
+    reactions: [
+      rx('tension', 'op', 0, 'orbit', 0.68, { atk: 0.48, rel: 1 }),
+      rx('noteon', 'sh', 0, 'pupil', 0.9, { atk: 0.04, rel: 0.4 }),
+      rx('held', 'op', 0, 'zoom', 0.35, { atk: 0.42, rel: 0.92 }),
+    ],
+  },
+  {
+    ...STUDY_LIGHT, origin: 'X128', name: 'Bubblegum Multiverse', energy: [0.24, 1],
+    hue: 0.83, pal: { key: 0, s1: 0.26, s2: 0.66 },
+    chain: [op('inversion', { n: 10, size: 0.42, orbit: 0.32, spin: 0.033, zoom: 0.38, lens: -0.38, rim: 0.74 }, 1, 'view')],
+    bodies: [body({
+      shape: ['planet', { size: 0.21, tilt: 0.49, speed: 1.27, bands: 5, stars: 0, storm: 0.93, reach: 1.68 }],
+      place: ['point', { angle: 0.08 }], material: ['fill'], emit: ['none'],
+    })],
+    reactions: [
+      rx('build', 'op', 0, 'size', 0.58, { atk: 0.35, rel: 0.92 }),
+      rx('bass', 'op', 0, 'lens', 0.7, { atk: 0.18, rel: 0.5 }),
+      rx('register', 'sh', 0, 'tilt', 0.62, { atk: 0.3, rel: 0.75 }),
+    ],
+  },
+];
+
+const ALL_DEFS: Def[] = [...DEFS, ...MILKDROP, ...CHOREO, ...PHYSICS, ...AVS, ...RAYMARCH, ...AGENTS, ...ECOSYSTEM, ...DRIFT, ...LANDSCAPE, ...HARMONY, ...GROOVE, ...DEJAVU, ...EVOLVED, ...TIMBRE, ...LYRICS, ...NOTES, ...ART, ...ART2, ...ART3, ...ART4, ...TORONTO_X36, ...ART5, ...LILIES, ...TORONTO_X37, ...TORONTO_X38, ...FLOWERS, ...STUDIES, ...BODY_STUDIES, ...MUSIC_STUDIES, ...SURFACE_STUDIES, ...SHELL_STUDIES, ...RECOIL_STUDIES, ...UNDULATE_STUDIES, ...PLUME_STUDIES, ...WEAVE_STUDIES, ...RAINBOW_LILIES, ...NEON_LILIES, ...RIBBON_STUDIES, ...LIGHTNING_STUDIES, ...DARK_RIBBONS, ...DISPLAY_RIBBONS, ...LIGHTNING_EMISSIONS, ...FRACTURE_STUDIES, ...ORIGAMI_STUDIES, ...FERROFLUID_STUDIES, ...PLANETS, ...MEDUSAE, ...ARCADES, ...RIPPLES, ...ORACLES, ...MIRAGES, ...LEVIATHANS, ...INVERSIONS];
 export const SEEDS: Seed[] = [...ALL_DEFS.map(build), ...USER_GENOMES.map((u) => ({ origin: u.origin, name: u.name, genome: repair(u.genome) }))];
 /** The reactions each seed was written with, before repair (the tests check repair kept every one as written). */
 export const SEED_DECLARED_REACTIONS: Record<string, readonly ReactionGene[]> = Object.fromEntries([

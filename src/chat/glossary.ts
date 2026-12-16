@@ -6,12 +6,12 @@
  * stages, carrier params, colour and tone params, feel, reaction signals), kept short. */
 export const INTRO = `
 BODIES (1-3): each has shape, place, motion, deform, material, emit, feel, color(mapping), optional fuse.
-Fields (including planet,medusa,arcade) and flame draw 1 copy regardless of place count.
+Fields and flame ignore copy count.
 At most one each of flame, solid and scene per preset.
 
 CHAIN (up to 6 scene ops + 3 draw-space ops/body from the same kinds): warp-stage feeds back frame-to-frame(trails/streaming); view-stage just reshapes the
 picture(no accumulation). Motion ops(zoom,rotate,translate,swirl,twist,ripple,noise,push,quad) are
-warp-only; folds(mirror,tile,polar,kaleido,stretch,tunnel,mosaic)+v_ flame variations can run in either stage.
+warp-only; folds(mirror,tile,polar,kaleido,stretch,tunnel,mosaic,inversion)+v_ flame variations can run in either stage.
 
 CARRIER(always present): halfLife=trail length(s to fade to half). floor=black-level cut/frame
 (higher=trails vanish faster). blur=softens image. sharpen=edges sharpen/flats fade, grows
@@ -77,6 +77,9 @@ export const ENTRIES: Record<string, string> = {
   'shape.star': 'inner=inner radius, spikier when low.',
   'shape.segment': 'line stroke.',
   'shape.solid': 'solid(3D,1/preset): solid 0 tetra,1 cube,2 octa,3 icosa,4 polygon(sides),5 by section; tilt=3D tilt; inner=inner faces visible.',
+  'shape.oracle': 'A blinking eye with a wheel of satellite eyes. Pupil dilates on beats, slit narrows it, gaze wanders and blink sweeps around the wheel. Eyes sets the count, orbit the distance. Crown lights filigree and rays follow the spectrum.',
+  'shape.mirage': 'A melting sun over mountains and a mirrored sea. Melt makes the sun drip, eclipse moves a moon across it, shards and float control levitating crystals, tide sets the waterline and chop distorts the reflection.',
+  'shape.leviathan': 'A 3D spine with paired metallic fins. Form selects wheel (0), serpent (1) or trefoil (2). Bones sets the joint count. Fold and twist articulate the fins. Surge sends a wave of light and movement along the spine on hits and note attacks.',
   'shape.planet': 'Ringed gas giant with a star field. Tilt opens the rings, reach extends their radius, opacity sets their shadows, light controls the crescent and storm disturbs the cloud bands. Spectrum lights concentric dust lanes, orbit adds glints and flare responds to beats.',
   'shape.medusa': 'Swimming luminous jellyfish. Dome and ribs shape the bell, pulse contracts it on beats, strands and length grow tentacles, curl and drift control their wake. Lace adds frills, spark lights the threads, mist adds plankton and depth lights the core.',
   'shape.arcade': 'Flight through neon gates. Form selects round (0), pointed (1) or square (2). Speed reverses below zero. Bend curves the path, spectrum lights the column meters and chase follows the beat. Wet and rough set the floor reflections.',
@@ -184,6 +187,7 @@ export const ENTRIES: Record<string, string> = {
   'op.tile': 'tile(fold): repeats in a grid; n=cells/unit.',
   'op.polar': 'polar(fold): polar-coord map, radial symmetry.',
   'op.kaleido': 'kaleido(fold): n-fold mirror.',
+  'op.inversion': 'Recursive circles of glass lenses. Use view to repeat the whole scene and light the rims, warp to fold its trails. N counts lenses, zoom sets the field of view, lens curves the glass, spin turns the wheel and pulse swells it on beats.',
   'op.mosaic': 'mosaic(fold): the picture in blocks; size=cell size; shape 0 square tiles,1 round LEDs,2 hexagons; gap=dark grout(view stage); angle/lock=grid turn; pulse=cells swell with bass.',
   'op.tunnel': 'tunnel(fold): the picture wrapped on a tunnel wall flown through; depth=tunnel size; speed=flight(neg=backward); twist=spiral; sides 0 round/3-8 polygon; rep=repeats round the wall; fog=dark far end.',
   'op.stretch': 'spectrum stretch; beat=extra pull on beat.',

@@ -43,7 +43,7 @@ function pickWord(pool: readonly string[], seed: number, parentNames: readonly s
 /** What a body reads as (the noun family): derived from its shape, placement, material and emission. */
 export type NounKind =
   | 'wave' | 'spectrum' | 'particles' | 'stars' | 'ink' | 'wire' | 'plasma' | 'aurora' | 'blobs' | 'flame' | 'edge'
-  | 'tiles' | 'horizon' | 'orb' | 'snake' | 'polygon' | 'star' | 'segment' | 'scope' | 'network' | 'flock' | 'beams' | 'depth' | 'cells' | 'cymatics' | 'habitat' | 'journey' | 'lattice' | 'melody' | 'figure' | 'branch' | 'fabric' | 'linkage' | 'shell' | 'plume' | 'lily' | 'ribbon' | 'lightning' | 'fracture' | 'origami' | 'ferrofluid' | 'planet' | 'medusa' | 'arcade';
+  | 'tiles' | 'horizon' | 'orb' | 'snake' | 'polygon' | 'star' | 'segment' | 'scope' | 'network' | 'flock' | 'beams' | 'depth' | 'cells' | 'cymatics' | 'habitat' | 'journey' | 'lattice' | 'melody' | 'figure' | 'branch' | 'fabric' | 'linkage' | 'shell' | 'plume' | 'lily' | 'ribbon' | 'lightning' | 'fracture' | 'origami' | 'ferrofluid' | 'planet' | 'medusa' | 'arcade' | 'oracle' | 'mirage' | 'leviathan';
 
 export const NOUN_POOLS: Record<NounKind, string[]> = {
   wave: ['Line', 'Trace', 'Thread', 'Strand', 'Current', 'Signal', 'Wavelet', 'Course', 'Sinew', 'Skein', 'Waveform', 'Tremor'],
@@ -66,6 +66,9 @@ export const NOUN_POOLS: Record<NounKind, string[]> = {
   flock: ['Murmuration', 'Flock', 'Starlings', 'Shoal', 'Swallows', 'Rookery', 'Covey', 'Wheel', 'Gyre', 'Volery', 'Squadron', 'Exaltation'],
   habitat: ['Ecosystem', 'Tidepool', 'Menagerie', 'Habitat', 'Reef', 'Biome', 'Savanna', 'Terrarium', 'Aviary', 'Wetland', 'Lagoon', 'Wilderness'],
   network: ['Mycelium', 'Plexus', 'Rhizome', 'Veins', 'Capillaries', 'Delta', 'Tracery', 'Filigree', 'Roots', 'Mould', 'Hyphae', 'Reticulum'],
+  oracle: ['Watcher', 'Pupil', 'Oracle', 'Gaze', 'Seer', 'Iris', 'Omen', 'Vision'],
+  mirage: ['Mirage', 'Dune', 'Monolith', 'Apparition', 'Solstice', 'Lagoon', 'Sundown', 'Desert'],
+  leviathan: ['Leviathan', 'Vertebra', 'Serpent', 'Spine', 'Drake', 'Beast', 'Quills', 'Fossil'],
   planet: ['Saturn', 'Orbit', 'Equinox', 'Gas Giant', 'Solstice', 'Eclipse', 'Exoplanet', 'Halo'],
   medusa: ['Moon Jelly', 'Sea Nettle', 'Medusa', 'Bell', 'Tendrils', 'Drifter', 'Sea Wasp', 'Plankton'],
   arcade: ['Arcade', 'Vault', 'Causeway', 'Portico', 'Colonnade', 'Gallery', 'Atrium', 'Viaduct'],
@@ -122,6 +125,7 @@ function shapeNoun(s: ShapeGene, b: BodyGene | null): NounKind {
     case 'linkage': return 'linkage';
     case 'shell': return 'shell';
     case 'plume': return 'plume';
+    case 'oracle': case 'mirage': case 'leviathan':
     case 'planet': case 'medusa': case 'arcade': return s.kind;
     case 'ferrofluid': return 'ferrofluid';
     case 'origami': return 'origami';
@@ -303,6 +307,7 @@ function traits(g: Genome): Trait[] {
       case 'polar': add('orbital', ORBITAL, w * 0.6); break;
       case 'tunnel': add(o.p.speed >= 0 ? 'zoomOut' : 'zoomIn', o.p.speed >= 0 ? ZOOM_OUT : ZOOM_IN, clamp01(0.5 + Math.abs(o.p.speed) * 0.4)); break;
       case 'tile': add('tiled', TILED, w * 0.7); break;
+      case 'inversion': add('tiled', TILED, 0.9); break;
       case 'mosaic': add('tiled', TILED, clamp01(0.6 + o.p.gap * 0.5)); break;
       default:
         if (isVarOp(o.op)) add('fractal', FRACTAL, w * 0.7);

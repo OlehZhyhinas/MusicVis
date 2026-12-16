@@ -44,6 +44,15 @@ void main(){
    color+=transmission*uGlassPass*uClarity*(1.-fresnel)*0.5;
    color+=prism*(edge*(0.2+0.7*vInfo.y)+softEdge*0.08)*(0.5+uPulse);
    color+=vec3(0.5,0.65,0.8)*rim*0.45;
+ }else if(uMode==2){
+   // Paired metallic vanes carry the wave amplitude in their last attribute.
+   float wave=vInfo.y;
+   float light=0.24+0.76*abs(dot(n,normalize(vec3(-0.4,0.8,0.7))));
+   float stripe=pow(max(0.,1.-abs(r.x+0.25*r.z+0.12)*1.5),6.);
+   vec3 metal=mix(prism,vec3(0.94,0.93,1.),0.06+0.27*uClarity);
+   color=metal*(light*(0.12+0.52*stripe)+0.21*fresnel+wave*0.23);
+   color+=mix(prism,vec3(1.),0.34)*(strip*0.85+rim*0.65)*uClarity;
+   color+=prism*edge*(0.13+0.31*wave+0.4*uPulse);
  }else{
    // Folded lacquer: vivid inner faces and almost black outer faces.
    float light=0.25+0.75*max(0.,dot(n,normalize(vec3(-0.5,0.7,1.))));

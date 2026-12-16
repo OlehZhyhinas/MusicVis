@@ -182,7 +182,7 @@ export function randomXform(rng: Rng): FlameXformGene {
 
 /** Random pick weights per locus kind (the favoured kinds read well on most shapes). */
 const KIND_WEIGHTS: Partial<Record<Locus, Record<string, number>>> = {
-  shape: { dot: 3, polygon: 1.5, star: 1.2, segment: 0.8, solid: 1.5, bars: 1, curve: 2, plasma: 0.8, aurora: 0.8, terrain: 0.5, edge: 0.6, flame: 1, superscope: 1.5, beams: 0.7, scene: 0.6, cells: 0.7, cymatics: 0.7, landscape: 0.5, tonnetz: 0.5, notes: 0.6, compound: 0.25, branch: 1, fabric: 1, linkage: 1, shell: 1, plume: 1, lily: 1, ribbon: 1, lightning: 1, planet: 0.65, medusa: 0.65, arcade: 0.6 },
+  shape: { dot: 3, polygon: 1.5, star: 1.2, segment: 0.8, solid: 1.5, bars: 1, curve: 2, plasma: 0.8, aurora: 0.8, terrain: 0.5, edge: 0.6, flame: 1, superscope: 1.5, beams: 0.7, scene: 0.6, cells: 0.7, cymatics: 0.7, landscape: 0.5, tonnetz: 0.5, notes: 0.6, compound: 0.25, branch: 1, fabric: 1, linkage: 1, shell: 1, plume: 1, lily: 1, ribbon: 1, lightning: 1, planet: 0.65, medusa: 0.65, arcade: 0.6, oracle: 0.65, mirage: 0.6, leviathan: 0.75 },
   place: { point: 3, orbit: 2, walker: 1.5, stations: 1.5, row: 0.7, float: 1.2, outline: 1.2, grid: 1.2, ring: 1.5, mirror: 1 },
   motion: { none: 1.5, spin: 2, sway: 1.5, bob: 1.2, drift: 0.8, circle: 1, hits: 1, pulse: 1, recoil: 1.2, weave: 1.2 },
   deform: { none: 3, arms: 1.2, wobble: 1.2, noise: 0.8, twist: 0.8, undulate: 1, ripple: 1 },
@@ -268,6 +268,8 @@ export function shapeSize(s: ShapeGene): number {
     case 'lightning': return s.p.size * 1.8;
     case 'ribbon': return s.p.size * ribbonExtent(s.path,s.p.width);
     case 'lily': return s.p.size * Math.max(1.7, s.p.stem);
+    case 'oracle': return s.p.size * (s.p.eyes ? s.p.orbit + 0.4 : 1);
+    case 'leviathan': return s.p.size * 2.15;
     case 'planet': return s.p.size * s.p.reach;
     case 'medusa': return s.p.size * Math.max(1.5, s.p.length - 0.5);
     case 'plume': return s.p.size;
@@ -296,6 +298,8 @@ function setShapeSize(s: ShapeGene, r: number): void {
     case 'lightning': put('size', r / 1.8); break;
     case 'ribbon': put('size', r / ribbonExtent(s.path,s.p.width)); break;
     case 'lily': put('size', r / Math.max(1.7, s.p.stem)); break;
+    case 'oracle': put('size', r / (s.p.eyes ? s.p.orbit + 0.4 : 1)); break;
+    case 'leviathan': put('size', r / 2.15); break;
     case 'planet': put('size', r / s.p.reach); break;
     case 'medusa': put('size', r / Math.max(1.5, s.p.length - 0.5)); break;
     case 'plume': put('size', r); break;
@@ -395,6 +399,8 @@ export function opToXform(o: OpGene, rng: Rng): FlameXformGene {
   if (isVarOp(o.op)) {
     const v = o.op.slice(2) as FlameVar;
     x.vars = { [v]: 0.5 + 0.5 * o.w, linear: 0.3 * rng() };
+  } else if (o.op === 'inversion') {
+    x.vars = { spherical: 0.65, julia: 0.35 };
   } else if (o.op === 'mosaic') {
     x.vars = { linear: 0.6, handkerchief: 0.4 };
   } else if (o.op === 'tunnel') {

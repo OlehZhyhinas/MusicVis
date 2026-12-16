@@ -10,11 +10,21 @@ Everything runs locally in the browser. Your songs never leave the machine.
 
 Live at https://olehzhyhinas.github.io/MusicVis/
 
-## Twelve new visuals
+## Fever dreams
 
 Open a preset below and start a song. In Full mode, press **K** to edit the
-playing visual. The first three families are under **Shape**. **Deform → Ripple**
-also works with existing shapes and curves.
+playing visual. Try **Shape → Oracle**, **Mirage** or **Leviathan**. Add
+**Inversion** to the space chain of any preset and choose the view stage to
+fit the entire scene inside a nest of moving lenses.
+
+| Gene | Starter presets | What to watch |
+| --- | --- | --- |
+| Oracle | [Do Not Blink](https://olehzhyhinas.github.io/MusicVis/?preset=G0-X117) · [Velvet Basilisk](https://olehzhyhinas.github.io/MusicVis/?preset=G0-X118) · [Saint of Static](https://olehzhyhinas.github.io/MusicVis/?preset=G0-X119) | Bass dilates the pupil. In Velvet Basilisk, vocals turn a slit into a round pupil. |
+| Mirage | [The Sun Is Leaking](https://olehzhyhinas.github.io/MusicVis/?preset=G0-X120) · [Gravity on Loan](https://olehzhyhinas.github.io/MusicVis/?preset=G0-X121) · [The Witness Below](https://olehzhyhinas.github.io/MusicVis/?preset=G0-X122) | Heat pulls the sun into streaks on the beat. Held notes uncover the inverted sun in Gravity on Loan. |
+| Leviathan | [Cathedral Vertebrae](https://olehzhyhinas.github.io/MusicVis/?preset=G0-X123) · [A Snake Made of Knives](https://olehzhyhinas.github.io/MusicVis/?preset=G0-X124) · [Impossible Fossil](https://olehzhyhinas.github.io/MusicVis/?preset=G0-X125) | Drum hits and note attacks send a wave of light along a 3D spine and unfold the fins in sequence. |
+| Inversion | [The Aquarium Outside Time](https://olehzhyhinas.github.io/MusicVis/?preset=G0-X126) · [A Thousand Witnesses](https://olehzhyhinas.github.io/MusicVis/?preset=G0-X127) · [Bubblegum Multiverse](https://olehzhyhinas.github.io/MusicVis/?preset=G0-X128) | A circle of lenses fills its own gaps with smaller copies. The build swells the whole pattern in Bubblegum Multiverse. |
+
+## Planets, jellyfish, arcades and ripples
 
 | Gene | Starter presets | What to watch |
 | --- | --- | --- |
